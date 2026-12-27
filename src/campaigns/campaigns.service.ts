@@ -1,12 +1,8 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
-
 import { Types } from 'mongoose';
-
 import { CampaignsRepository, CreateCampaignData } from './repositories/campaigns.repository.js';
-
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
 import { CampaignDocument } from './schemas/campaign.schema.js';
-
 import { TemplatesService } from '../templates/templates.service.js';
 import { WorkspaceMembersService } from '../workspace-members/workspace-members.service.js';
 
@@ -36,7 +32,6 @@ export class CampaignsService {
         await this.templatesService.findOne(new Types.ObjectId(templateId), workspaceId);
     }
 
-    // CREATE CAMPAIGN
     async create(
         dto: CreateCampaignDto,
         workspaceId: Types.ObjectId,
@@ -61,7 +56,6 @@ export class CampaignsService {
         return this.campaignsRepository.create(data);
     }
 
-    // COPY CAMPAIGN
     async copy(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -94,7 +88,6 @@ export class CampaignsService {
         return this.campaignsRepository.create(data);
     }
 
-    // GET ALL CAMPAIGNS
     async findAll(
         workspaceId: Types.ObjectId,
         userId: Types.ObjectId,
@@ -106,7 +99,6 @@ export class CampaignsService {
         });
     }
 
-    // GET SINGLE CAMPAIGN
     async findOne(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -125,8 +117,6 @@ export class CampaignsService {
         return campaign;
     }
 
-    // UPDATE CAMPAIGN
-    // Only draft campaigns can be edited.
     async update(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -187,7 +177,6 @@ export class CampaignsService {
         return campaign;
     }
 
-    // INTERNAL CAMPAIGN STATUS UPDATE
     // Used by CampaignMessagesService during sending.
     async updateStatus(
         id: Types.ObjectId,
@@ -231,7 +220,6 @@ export class CampaignsService {
         return campaign;
     }
 
-    // DELETE CAMPAIGN
     async delete(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,

@@ -11,10 +11,8 @@ import {
     Req,
     UseGuards,
 } from '@nestjs/common';
-
 import type { Request } from 'express';
 import { Types } from 'mongoose';
-
 import { ContactsService } from './contacts.service.js';
 import { CreateContactDto } from './dto/create-contact.dto.js';
 import { ContactDocument } from './schemas/contact.schema.js';
@@ -40,7 +38,6 @@ export class ContactsController {
         return new Types.ObjectId(id);
     }
 
-    // CREATE CONTACT
     @Post()
     async create(
         @Body() dto: CreateContactDto,
@@ -54,7 +51,6 @@ export class ContactsController {
         );
     }
 
-    // GET ALL CONTACTS
     @Get()
     async findAll(
         @Query('workspaceId') workspaceId: string,
@@ -66,7 +62,6 @@ export class ContactsController {
         );
     }
 
-    // GET SINGLE CONTACT
     @Get(':id')
     async findOne(
         @Param('id') id: string,
@@ -80,7 +75,6 @@ export class ContactsController {
         );
     }
 
-    // UPDATE CONTACT
     @Put(':id')
     async update(
         @Param('id') id: string,
@@ -96,7 +90,6 @@ export class ContactsController {
         );
     }
 
-    // DELETE CONTACT
     @Delete(':id')
     async remove(
         @Param('id') id: string,

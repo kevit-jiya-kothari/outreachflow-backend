@@ -25,7 +25,8 @@ export class EmailService {
     }
 
     async sendActivationEmail(email: string, name: string, token: string): Promise<void> {
-        const activationLink = `${this.frontendUrl}/activate-account?token=${encodeURIComponent(token)}`;
+        const activationLink =
+            `${this.frontendUrl}/activate-account?token=${encodeURIComponent(token)}`;
 
         try {
             await this.transporter.sendMail({
@@ -77,7 +78,6 @@ export class EmailService {
         }
     }
 
-    // SEND CAMPAIGN EMAIL
     async sendCampaignEmail(email: string, subject: string, content: string): Promise<void> {
         try {
             await this.transporter.sendMail({

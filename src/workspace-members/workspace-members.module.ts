@@ -16,10 +16,7 @@ import { EmailModule } from '../email/email.module.js';
         WorkspacesModule,
         EmailModule,
         MongooseModule.forFeature([
-            {
-                name: WorkspaceMember.name,
-                schema: WorkspaceMemberSchema,
-            },
+            { name: WorkspaceMember.name, schema: WorkspaceMemberSchema },
         ]),
     ],
     controllers: [WorkspaceMembersController],

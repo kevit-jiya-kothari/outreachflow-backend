@@ -12,7 +12,6 @@ import {
     ForbiddenException,
     BadRequestException,
 } from '@nestjs/common';
-
 import type { Request } from 'express';
 import { Types } from 'mongoose';
 import { WorkspacesService } from './workspaces.service.js';
@@ -21,6 +20,7 @@ import { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 import { WorkspaceDocument } from './schemas/workspace.schema.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { UsersService } from '../users/users.service.js';
+
 interface AuthenticatedRequest extends Request {
     user: {
         sub: string;
@@ -36,7 +36,6 @@ export class WorkspacesController {
         private readonly usersService: UsersService,
     ) {}
 
-    // CREATE
     @Post()
     async createWorkspace(
         @Body() dto: CreateWorkspaceDto,
@@ -47,7 +46,6 @@ export class WorkspacesController {
         return this.workspacesService.createWorkspace(dto.name, ownerId);
     }
 
-    // GET ALL WORKSPACES
     @Get()
     async findMyWorkspaces(@Req() request: AuthenticatedRequest): Promise<WorkspaceDocument[]> {
         const userId = new Types.ObjectId(request.user.sub);
@@ -65,7 +63,6 @@ export class WorkspacesController {
         return this.workspacesService.findByOwner(userId);
     }
 
-    // CHECK WORKSPACE PERMISSION
     private async checkWorkspacePermission(
         workspaceId: Types.ObjectId,
         request: AuthenticatedRequest,
@@ -89,7 +86,6 @@ export class WorkspacesController {
         }
     }
 
-    // UPDATE
     @Patch(':id')
     async updateWorkspace(
         @Param('id') id: string,
@@ -103,7 +99,6 @@ export class WorkspacesController {
         return this.workspacesService.updateWorkspace(workspaceId, dto.name);
     }
 
-    // DELETE
     @Delete(':id')
     async deleteWorkspace(
         @Param('id') id: string,

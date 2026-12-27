@@ -6,7 +6,6 @@ import { ContactsModule } from '../contacts/contacts.module.js';
 import { TemplatesModule } from '../templates/templates.module.js';
 import { EmailModule } from '../email/email.module.js';
 import { CampaignMessage, CampaignMessageSchema } from './schemas/campaign-message.schema.js';
-
 import { CampaignMessagesController } from './campaign-messages.controller.js';
 import { CampaignMessagesService } from './campaign-messages.service.js';
 import { CampaignMessagesRepository } from './repositories/campaign-messages.repository.js';
@@ -19,10 +18,7 @@ import { CampaignMessagesRepository } from './repositories/campaign-messages.rep
         TemplatesModule,
         EmailModule,
         MongooseModule.forFeature([
-            {
-                name: CampaignMessage.name,
-                schema: CampaignMessageSchema,
-            },
+            { name: CampaignMessage.name, schema: CampaignMessageSchema },
         ]),
     ],
     controllers: [CampaignMessagesController],

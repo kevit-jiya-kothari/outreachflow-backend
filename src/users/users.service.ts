@@ -4,14 +4,11 @@ import {
     BadRequestException,
     UnauthorizedException,
 } from '@nestjs/common';
-
 import { Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-
 import { User, UserDocument } from './schemas/user.schema.js';
 import { UsersRepository } from './repositories/users.repository.js';
 import { EmailService } from '../email/email.service.js';
-
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 
@@ -22,32 +19,26 @@ export class UsersService {
         private readonly emailService: EmailService,
     ) {}
 
-    // CREATE USER
     async createUser(userData: Partial<User>): Promise<UserDocument> {
         return this.usersRepository.create(userData);
     }
 
-    // FIND USER BY EMAIL
     async findByEmail(email: string): Promise<UserDocument | null> {
         return this.usersRepository.findByEmail(email);
     }
 
-    // FIND USER BY EMAIL WITH PASSWORD
     async findByEmailWithPassword(email: string): Promise<UserDocument | null> {
         return this.usersRepository.findByEmailWithPassword(email);
     }
 
-    // FIND USER BY ID
     async findById(id: string | Types.ObjectId): Promise<UserDocument | null> {
         return this.usersRepository.findById(id);
     }
 
-    // FIND USER WITH ACTIVATION DETAILS
     async findByEmailWithActivationDetails(email: string): Promise<UserDocument | null> {
         return this.usersRepository.findByEmailWithActivationDetails(email);
     }
 
-    // UPDATE USER
     async updateUser(
         userId: Types.ObjectId,
         updateData: Partial<User>,
@@ -55,12 +46,10 @@ export class UsersService {
         return this.usersRepository.updateUser(userId, updateData);
     }
 
-    // FIND USER BY ACTIVATION TOKEN
     async findByActivationTokenHash(tokenHash: string): Promise<UserDocument | null> {
         return this.usersRepository.findByActivationTokenHash(tokenHash);
     }
 
-    // ACTIVATE USER
     async activateUser(
         userId: Types.ObjectId,
         hashedPassword: string,
@@ -68,12 +57,10 @@ export class UsersService {
         return this.usersRepository.activateUser(userId, hashedPassword);
     }
 
-    // FIND USER BY PASSWORD RESET TOKEN
     async findByPasswordResetTokenHash(tokenHash: string): Promise<UserDocument | null> {
         return this.usersRepository.findByPasswordResetTokenHash(tokenHash);
     }
 
-    // RESET USER PASSWORD
     async resetUserPassword(
         userId: Types.ObjectId,
         hashedPassword: string,
@@ -81,7 +68,6 @@ export class UsersService {
         return this.usersRepository.resetUserPassword(userId, hashedPassword);
     }
 
-    // GET MY ACCOUNT
     async getMyAccount(userId: Types.ObjectId) {
         const user = await this.usersRepository.findById(userId);
 
@@ -100,7 +86,6 @@ export class UsersService {
         };
     }
 
-    // UPDATE PROFILE NAME
     async updateProfile(userId: Types.ObjectId, updateProfileDto: UpdateProfileDto) {
         const user = await this.usersRepository.updateUser(userId, {
             name: updateProfileDto.name.trim(),
@@ -120,7 +105,6 @@ export class UsersService {
         };
     }
 
-    // CHANGE PASSWORD
     async changePassword(
         userId: Types.ObjectId,
         changePasswordDto: ChangePasswordDto,

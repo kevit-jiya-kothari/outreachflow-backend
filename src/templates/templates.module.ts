@@ -7,14 +7,12 @@ import { TemplatesRepository } from './repositories/templates.repository.js';
 import { Template, TemplateSchema } from './schemas/template.schema.js';
 
 @Module({
-  imports: [
-    AuthModule,
-    MongooseModule.forFeature([
-      { name: Template.name, schema: TemplateSchema },
-    ]),
-  ],
-  controllers: [TemplatesController],
-  providers: [TemplatesService, TemplatesRepository],
-  exports: [TemplatesService],
+    imports: [
+        AuthModule,
+        MongooseModule.forFeature([{ name: Template.name, schema: TemplateSchema }]),
+    ],
+    controllers: [TemplatesController],
+    providers: [TemplatesService, TemplatesRepository],
+    exports: [TemplatesService],
 })
-export class TemplatesModule { }
+export class TemplatesModule {}
