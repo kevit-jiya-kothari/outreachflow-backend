@@ -1,12 +1,4 @@
-import {
-    IsArray,
-    IsDateString,
-    IsMongoId,
-    IsNotEmpty,
-    IsOptional,
-    IsString,
-    IsEnum,
-} from 'class-validator';
+import { IsArray, IsDateString, IsMongoId, IsNotEmpty, IsString, IsEnum } from 'class-validator';
 
 export class CreateCampaignDto {
     @IsString()
@@ -20,7 +12,7 @@ export class CreateCampaignDto {
     @IsEnum(['lead', 'premium', 'VIP'], { each: true })
     targetTags: ('lead' | 'premium' | 'VIP')[];
 
-    @IsOptional()
-    @IsDateString()
-    scheduledAt?: string;
+    @IsNotEmpty({ message: 'Scheduled date and time are required.' })
+    @IsDateString({}, { message: 'Please provide a valid scheduled date and time.' })
+    scheduledAt: string;
 }
