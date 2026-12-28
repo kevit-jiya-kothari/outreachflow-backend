@@ -27,7 +27,6 @@ export class WorkspacesService {
         private readonly templateModel: Model<Template>,
     ) {}
 
-    // CREATE WORKSPACE
     async createWorkspace(name: string, ownerId: Types.ObjectId): Promise<WorkspaceDocument> {
         const slug = name.toLowerCase().trim().replace(/\s+/g, '-');
 
@@ -37,31 +36,23 @@ export class WorkspacesService {
             throw new ConflictException('Workspace already exists');
         }
 
-        const data: CreateWorkspaceData = {
-            name,
-            slug,
-            ownerId,
-        };
+        const data: CreateWorkspaceData = { name, slug, ownerId };
 
         return this.workspacesRepository.create(data);
     }
 
-    // FIND BY ID
     async findById(id: Types.ObjectId): Promise<WorkspaceDocument | null> {
         return this.workspacesRepository.findById(id);
     }
 
-    // FIND BY OWNER
     async findByOwner(ownerId: Types.ObjectId): Promise<WorkspaceDocument[]> {
         return this.workspacesRepository.findAll({ ownerId });
     }
 
-    // FIND ALL
     async findAllWorkspaces(): Promise<WorkspaceDocument[]> {
         return this.workspacesRepository.findAll({});
     }
 
-    // UPDATE WORKSPACE
     async updateWorkspace(id: Types.ObjectId, name: string): Promise<WorkspaceDocument> {
         const workspace = await this.workspacesRepository.findById(id);
 
@@ -71,22 +62,13 @@ export class WorkspacesService {
 
         const slug = name.toLowerCase().trim().replace(/\s+/g, '-');
 
-        const existingWorkspace = await this.workspacesRepository.findOne({
-            slug,
-        });
+        const existingWorkspace = await this.workspacesRepository.findOne({ slug });
 
         if (existingWorkspace && existingWorkspace._id.toString() !== id.toString()) {
             throw new ConflictException('Workspace name already exists');
         }
 
-        const updatedWorkspace = await this.workspacesRepository.update(
-            id,
-            {},
-            {
-                name,
-                slug,
-            },
-        );
+        const updatedWorkspace = await this.workspacesRepository.update(id, {}, { name, slug });
 
         if (!updatedWorkspace) {
             throw new NotFoundException('Workspace not found');
@@ -95,7 +77,6 @@ export class WorkspacesService {
         return updatedWorkspace;
     }
 
-    // DELETE WORKSPACE
     async deleteWorkspace(id: Types.ObjectId): Promise<void> {
         const workspace = await this.workspacesRepository.findById(id);
 

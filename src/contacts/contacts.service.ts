@@ -1,10 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { Types } from 'mongoose';
-
 import { ContactsRepository, CreateContactData } from './repositories/contacts.repository.js';
-
 import { WorkspaceMembersService } from '../workspace-members/workspace-members.service.js';
-
 import { CreateContactDto } from './dto/create-contact.dto.js';
 import { ContactDocument } from './schemas/contact.schema.js';
 
@@ -29,7 +26,6 @@ export class ContactsService {
         }
     }
 
-    // CREATE CONTACT
     async create(
         dto: CreateContactDto,
         workspaceId: Types.ObjectId,
@@ -46,14 +42,12 @@ export class ContactsService {
         return this.contactsRepository.create(data);
     }
 
-    // GET ALL CONTACTS
     async findAll(workspaceId: Types.ObjectId, userId: Types.ObjectId): Promise<ContactDocument[]> {
         await this.checkWorkspaceMembership(workspaceId, userId);
 
         return this.contactsRepository.findAll({ workspaceId });
     }
 
-    // FIND CONTACTS BY CAMPAIGN TARGET TAGS
     async findByWorkspaceAndTags(
         workspaceId: Types.ObjectId,
         userId: Types.ObjectId,
@@ -64,7 +58,6 @@ export class ContactsService {
         return this.contactsRepository.findByWorkspaceAndTags(workspaceId, tags);
     }
 
-    // GET SINGLE CONTACT
     async findOne(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -83,7 +76,6 @@ export class ContactsService {
         return contact;
     }
 
-    // UPDATE CONTACT
     async update(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -105,7 +97,6 @@ export class ContactsService {
         return contact;
     }
 
-    // DELETE CONTACT
     async remove(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,

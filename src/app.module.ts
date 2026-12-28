@@ -20,7 +20,6 @@ import { SharedJwtModule } from './common/jwt/jwt.module.js';
         ConfigModule.forRoot({
             isGlobal: true,
         }),
-
         MongooseModule.forRootAsync({
             imports: [ConfigModule, CloudinaryModule],
             inject: [ConfigService],
@@ -28,7 +27,6 @@ import { SharedJwtModule } from './common/jwt/jwt.module.js';
                 uri: configService.get<string>('MONGODB_URI'),
             }),
         }),
-
         AuthModule,
         UsersModule,
         WorkspacesModule,

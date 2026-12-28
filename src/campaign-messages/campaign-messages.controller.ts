@@ -9,7 +9,6 @@ import {
     Req,
     UseGuards,
 } from '@nestjs/common';
-
 import type { Request } from 'express';
 import { Types } from 'mongoose';
 import { CampaignMessagesService } from './campaign-messages.service.js';
@@ -37,7 +36,6 @@ export class CampaignMessagesController {
         return new Types.ObjectId(id);
     }
 
-    // CREATE CAMPAIGN MESSAGE
     @Post()
     async create(
         @Body() dto: CreateCampaignMessageDto,
@@ -51,7 +49,6 @@ export class CampaignMessagesController {
         );
     }
 
-    // GENERATE MESSAGES FOR A CAMPAIGN
     @Post('campaign/:campaignId/generate')
     async generateForCampaign(
         @Param('campaignId') campaignId: string,
@@ -69,7 +66,6 @@ export class CampaignMessagesController {
         );
     }
 
-    // SEND CAMPAIGN EMAILS
     @Post('campaign/:campaignId/send')
     async sendCampaignMessages(
         @Param('campaignId') campaignId: string,
@@ -88,7 +84,6 @@ export class CampaignMessagesController {
         );
     }
 
-    // GET ALL MESSAGES FOR A CAMPAIGN
     @Get('campaign/:campaignId')
     async findAll(
         @Param('campaignId') campaignId: string,
@@ -102,7 +97,6 @@ export class CampaignMessagesController {
         );
     }
 
-    // GET SINGLE CAMPAIGN MESSAGE
     @Get(':id')
     async findOne(
         @Param('id') id: string,

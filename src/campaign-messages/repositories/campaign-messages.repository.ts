@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { DeleteResult, Model, Types } from 'mongoose';
-
 import { CampaignMessage } from '../schemas/campaign-message.schema.js';
 import { BaseRepository } from '../../common/repositories/base.repository.js';
 
@@ -28,7 +27,6 @@ export class CampaignMessagesRepository extends BaseRepository<CampaignMessage> 
         super(campaignMessageModel);
     }
 
-    // CHECK WHETHER MESSAGE ALREADY EXISTS
     async existsForCampaignAndContact(
         campaignId: Types.ObjectId,
         contactId: Types.ObjectId,
@@ -41,7 +39,6 @@ export class CampaignMessagesRepository extends BaseRepository<CampaignMessage> 
         });
     }
 
-    // DELETE OUTDATED PENDING MESSAGES
     async deleteOutdatedPendingMessages(
         campaignId: Types.ObjectId,
         workspaceId: Types.ObjectId,

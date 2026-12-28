@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { HydratedDocument, Model, Types } from 'mongoose';
-
 import { Contact } from '../schemas/contact.schema.js';
 import { BaseRepository } from '../../common/repositories/base.repository.js';
 
@@ -23,7 +22,6 @@ export class ContactsRepository extends BaseRepository<Contact> {
         super(contactModel);
     }
 
-    // FIND CONTACTS BY WORKSPACE AND TAGS
     async findByWorkspaceAndTags(
         workspaceId: Types.ObjectId,
         tags: ('lead' | 'premium' | 'VIP')[],

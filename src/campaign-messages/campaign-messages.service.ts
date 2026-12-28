@@ -1,15 +1,11 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-
 import { Types } from 'mongoose';
-
 import {
     CampaignMessagesRepository,
     CreateCampaignMessageData,
 } from './repositories/campaign-messages.repository.js';
-
 import { CreateCampaignMessageDto } from './dto/create-campaign-message.dto.js';
 import { CampaignMessageDocument } from './schemas/campaign-message.schema.js';
-
 import { CampaignsService } from '../campaigns/campaigns.service.js';
 import { ContactsService } from '../contacts/contacts.service.js';
 import { TemplatesService } from '../templates/templates.service.js';
@@ -25,7 +21,6 @@ export class CampaignMessagesService {
         private readonly emailService: EmailService,
     ) {}
 
-    // CREATE CAMPAIGN MESSAGE
     async create(
         dto: CreateCampaignMessageDto,
         workspaceId: Types.ObjectId,
@@ -60,7 +55,6 @@ export class CampaignMessagesService {
         return this.campaignMessagesRepository.create(data);
     }
 
-    // GET ALL MESSAGES FOR A CAMPAIGN
     async findAll(
         campaignId: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -74,7 +68,6 @@ export class CampaignMessagesService {
         });
     }
 
-    // GET SINGLE CAMPAIGN MESSAGE
     async findOne(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -91,7 +84,6 @@ export class CampaignMessagesService {
         return message;
     }
 
-    // GENERATE MESSAGES FOR ALL MATCHING CONTACTS
     async generateForCampaign(
         campaignId: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -115,10 +107,8 @@ export class CampaignMessagesService {
 
         const template = await this.templatesService.findOne(campaign.templateId, workspaceId);
 
-        // Get IDs of contacts matching the latest target tags.
         const matchingContactIds = contacts.map(contact => contact._id);
 
-        // Remove outdated pending messages.
         // Sent and failed messages are never deleted.
         await this.campaignMessagesRepository.deleteOutdatedPendingMessages(
             campaignId,
@@ -165,7 +155,6 @@ export class CampaignMessagesService {
         };
     }
 
-    // SEND PENDING CAMPAIGN MESSAGES
     async sendCampaignMessages(
         campaignId: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -194,13 +183,11 @@ export class CampaignMessagesService {
             throw new BadRequestException('No pending messages available to send.');
         }
 
-        // Mark campaign as running.
         await this.campaignsService.updateStatus(campaignId, workspaceId, userId, 'running');
 
         let sentCount = 0;
         let failedCount = 0;
 
-        // Send emails one by one.
         for (const message of pendingMessages) {
             try {
                 await this.emailService.sendCampaignEmail(
@@ -242,7 +229,6 @@ export class CampaignMessagesService {
             }
         }
 
-        // Mark campaign as completed after all attempts.
         await this.campaignsService.updateStatus(campaignId, workspaceId, userId, 'completed');
 
         return {

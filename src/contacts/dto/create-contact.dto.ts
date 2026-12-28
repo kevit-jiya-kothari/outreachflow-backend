@@ -1,4 +1,12 @@
-import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
+import {
+    IsArray,
+    IsEmail,
+    IsEnum,
+    IsNotEmpty,
+    IsOptional,
+    IsString,
+    Matches,
+} from 'class-validator';
 
 export class CreateContactDto {
     @IsString()

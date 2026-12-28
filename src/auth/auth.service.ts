@@ -74,6 +74,7 @@ export class AuthService {
             },
         };
     }
+
     async activateAccount(token: string, password: string): Promise<{ message: string }> {
         const tokenHash = createHash('sha256').update(token).digest('hex');
 
@@ -106,6 +107,7 @@ export class AuthService {
             message: 'Account activated successfully. You can now log in.',
         };
     }
+
     async forgotPassword(email: string): Promise<{ message: string }> {
         const normalizedEmail = email.trim().toLowerCase();
 
@@ -113,9 +115,7 @@ export class AuthService {
 
         if (user) {
             const token = randomBytes(32).toString('hex');
-
             const tokenHash = createHash('sha256').update(token).digest('hex');
-
             const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
             await this.usersService.updateUser(user._id, {

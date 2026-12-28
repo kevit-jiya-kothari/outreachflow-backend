@@ -18,11 +18,9 @@ export class Template {
     @Prop({ required: true, trim: true })
     content: string;
 
-    // Cloudinary image URL
     @Prop({ trim: true })
     imageUrl?: string;
 
-    // Original uploaded image filename
     @Prop({ trim: true })
     imageName?: string;
 
@@ -30,7 +28,6 @@ export class Template {
     @Prop({ trim: true })
     imagePublicId?: string;
 
-    // Image upload timestamp
     @Prop({ type: Date })
     imageUploadedAt?: Date;
 

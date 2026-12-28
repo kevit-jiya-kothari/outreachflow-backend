@@ -1,7 +1,6 @@
 import { BadRequestException, Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { Types } from 'mongoose';
-
 import { HomeService } from './home.service.js';
 import { DashboardQueryDto } from './dto/dashboard-query.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -25,7 +24,6 @@ export class HomeController {
         }
 
         const workspaceId: Types.ObjectId = new Types.ObjectId(query.workspaceId);
-
         const userId: Types.ObjectId = new Types.ObjectId(request.user.sub);
 
         return this.homeService.getDashboard(userId, workspaceId, query.startDate, query.endDate);

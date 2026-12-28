@@ -1,9 +1,6 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
-
 import { Types, UpdateQuery } from 'mongoose';
-
 import { TemplatesRepository, CreateTemplateData } from './repositories/templates.repository.js';
-
 import { CreateTemplateDto } from './dto/create-template.dto.js';
 import { Template, TemplateDocument } from './schemas/template.schema.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
@@ -17,7 +14,6 @@ export class TemplatesService {
         private readonly cloudinaryService: CloudinaryService,
     ) {}
 
-    // CREATE TEMPLATE
     async create(
         dto: CreateTemplateDto,
         workspaceId: Types.ObjectId,
@@ -33,12 +29,10 @@ export class TemplatesService {
         return this.templatesRepository.create(data);
     }
 
-    // FIND ALL TEMPLATES
     async findAll(workspaceId: Types.ObjectId): Promise<TemplateDocument[]> {
         return this.templatesRepository.findAll({ workspaceId });
     }
 
-    // FIND TEMPLATE BY ID
     async findOne(id: Types.ObjectId, workspaceId: Types.ObjectId): Promise<TemplateDocument> {
         const template = await this.templatesRepository.findById(id, {
             workspaceId,
@@ -51,7 +45,6 @@ export class TemplatesService {
         return template;
     }
 
-    // UPDATE TEMPLATE
     async update(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,
@@ -66,7 +59,6 @@ export class TemplatesService {
             },
         };
 
-        // Remove image metadata when changing to a text template
         if (dto.type === 'text') {
             updateData.$unset = {
                 imageUrl: 1,
@@ -86,7 +78,6 @@ export class TemplatesService {
             throw new NotFoundException('Template not found');
         }
 
-        // Delete the previous Cloudinary image if replaced or removed
         const oldPublicId = existingTemplate.imagePublicId;
         const newPublicId = updatedTemplate.imagePublicId;
 
@@ -101,7 +92,6 @@ export class TemplatesService {
         return updatedTemplate;
     }
 
-    // DELETE TEMPLATE
     async delete(id: Types.ObjectId, workspaceId: Types.ObjectId): Promise<TemplateDocument> {
         const existingTemplate = await this.findOne(id, workspaceId);
 

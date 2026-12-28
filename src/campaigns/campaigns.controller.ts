@@ -11,10 +11,8 @@ import {
     Req,
     UseGuards,
 } from '@nestjs/common';
-
 import type { Request } from 'express';
 import { Types } from 'mongoose';
-
 import { CampaignsService } from './campaigns.service.js';
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
 import { CampaignDocument } from './schemas/campaign.schema.js';
@@ -40,7 +38,6 @@ export class CampaignsController {
         return new Types.ObjectId(id);
     }
 
-    // CREATE CAMPAIGN
     @Post()
     async create(
         @Body() dto: CreateCampaignDto,
@@ -54,7 +51,6 @@ export class CampaignsController {
         );
     }
 
-    // COPY CAMPAIGN
     @Post(':id/copy')
     async copy(
         @Param('id') id: string,
@@ -68,7 +64,6 @@ export class CampaignsController {
         );
     }
 
-    // GET ALL CAMPAIGNS
     @Get()
     async findAll(
         @Query('workspaceId') workspaceId: string,
@@ -80,7 +75,6 @@ export class CampaignsController {
         );
     }
 
-    // GET SINGLE CAMPAIGN
     @Get(':id')
     async findOne(
         @Param('id') id: string,
@@ -94,7 +88,6 @@ export class CampaignsController {
         );
     }
 
-    // UPDATE CAMPAIGN
     @Put(':id')
     async update(
         @Param('id') id: string,
@@ -110,7 +103,6 @@ export class CampaignsController {
         );
     }
 
-    // DELETE CAMPAIGN
     @Delete(':id')
     async delete(
         @Param('id') id: string,

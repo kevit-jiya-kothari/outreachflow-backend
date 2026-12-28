@@ -16,7 +16,6 @@ import {
     MaxFileSizeValidator,
     FileTypeValidator,
 } from '@nestjs/common';
-
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { Types } from 'mongoose';
@@ -63,7 +62,6 @@ export class TemplatesController {
         return new Types.ObjectId(id);
     }
 
-    // Upload an image to Cloudinary
     @Post('upload-image')
     @UseInterceptors(
         FileInterceptor('image', {

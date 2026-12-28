@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-
 import { Contact, ContactDocument } from '../../contacts/schemas/contact.schema.js';
 import { Campaign, CampaignDocument } from '../../campaigns/schemas/campaign.schema.js';
 import {
@@ -52,21 +51,18 @@ export class HomeRepository {
         const [totalCampaigns, completedCampaigns, messagesSent, totalContacts] = await Promise.all(
             [
                 this.campaignModel.countDocuments({ workspaceId }).exec(),
-
                 this.campaignModel
                     .countDocuments({
                         workspaceId,
                         status: 'completed',
                     })
                     .exec(),
-
                 this.campaignMessageModel
                     .countDocuments({
                         workspaceId,
                         status: 'sent',
                     })
                     .exec(),
-
                 this.contactModel.countDocuments({ workspaceId }).exec(),
             ],
         );

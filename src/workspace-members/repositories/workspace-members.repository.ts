@@ -12,10 +12,11 @@ export class WorkspaceMembersRepository extends BaseRepository<WorkspaceMember> 
     ) {
         super(memberModel);
     }
+
     async findAllWithDetails(filter: Record<string, unknown>): Promise<unknown[]> {
         return this.model
             .find(filter)
-            .populate('workspaceId', 'name slug createdAt ')
+            .populate('workspaceId', 'name slug createdAt')
             .populate('userId', 'name email')
             .exec();
     }
