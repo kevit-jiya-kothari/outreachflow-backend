@@ -1,6 +1,7 @@
-import { IsIn } from 'class-validator';
+import { IsEnum } from 'class-validator';
+import { WorkspaceMemberRole } from '../../common/enums/workspace-member-role.enum.js';
 
 export class UpdateWorkspaceMemberDto {
-    @IsIn(['viewer', 'editor'])
-    role: 'viewer' | 'editor';
+    @IsEnum(WorkspaceMemberRole)
+    role: WorkspaceMemberRole;
 }

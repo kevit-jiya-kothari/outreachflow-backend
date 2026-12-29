@@ -23,28 +23,14 @@ export class AuthService {
     async login(loginDto: LoginDto) {
         const email = loginDto.email.trim().toLowerCase();
         const { password } = loginDto;
-
         const startTime = Date.now();
-
         const user = await this.usersService.findByEmailWithPassword(email);
-
-        console.log('MongoDB lookup:', Date.now() - startTime, 'ms');
-        console.log('Login email:', email);
-        console.log('User found:', !!user);
-        console.log('Password exists:', !!user?.password);
-        console.log('Is active:', user?.isActive);
-        console.log('Email verified:', user?.isEmailVerified);
 
         if (!user || !user.password) {
             throw new UnauthorizedException('Invalid email or password');
         }
 
-        const bcryptStart = Date.now();
-
         const isPasswordValid = await bcrypt.compare(password, user.password);
-        console.log('Password valid:', isPasswordValid);
-
-        console.log('Bcrypt comparison:', Date.now() - bcryptStart, 'ms');
 
         if (!isPasswordValid) {
             throw new UnauthorizedException('Invalid email or password');

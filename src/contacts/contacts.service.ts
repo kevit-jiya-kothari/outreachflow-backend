@@ -4,6 +4,7 @@ import { ContactsRepository, CreateContactData } from './repositories/contacts.r
 import { WorkspaceMembersService } from '../workspace-members/workspace-members.service.js';
 import { CreateContactDto } from './dto/create-contact.dto.js';
 import { ContactDocument } from './schemas/contact.schema.js';
+import { ContactTag } from '../common/enums/contact-tag.enum.js';
 
 @Injectable()
 export class ContactsService {
@@ -51,7 +52,7 @@ export class ContactsService {
     async findByWorkspaceAndTags(
         workspaceId: Types.ObjectId,
         userId: Types.ObjectId,
-        tags: ('lead' | 'premium' | 'VIP')[],
+        tags: ContactTag[],
     ): Promise<ContactDocument[]> {
         await this.checkWorkspaceMembership(workspaceId, userId);
 

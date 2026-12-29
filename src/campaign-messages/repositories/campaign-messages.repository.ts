@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { DeleteResult, Model, Types } from 'mongoose';
 import { CampaignMessage } from '../schemas/campaign-message.schema.js';
 import { BaseRepository } from '../../common/repositories/base.repository.js';
+import { CampaignMessageStatus } from '../../common/enums/campaign-message-status.enum.js';
 
 export interface CreateCampaignMessageData {
     campaignId: Types.ObjectId;
@@ -11,7 +12,7 @@ export interface CreateCampaignMessageData {
     recipientEmail: string;
     recipientPhone: string;
     content: string;
-    status: 'pending' | 'sent' | 'failed';
+    status: CampaignMessageStatus;
     sentAt?: Date;
     errorMessage?: string;
     workspaceId: Types.ObjectId;
@@ -47,7 +48,7 @@ export class CampaignMessagesRepository extends BaseRepository<CampaignMessage> 
         return this.deleteMany({
             campaignId,
             workspaceId,
-            status: 'pending',
+            status: CampaignMessageStatus.PENDING,
             contactId: {
                 $nin: matchingContactIds,
             },

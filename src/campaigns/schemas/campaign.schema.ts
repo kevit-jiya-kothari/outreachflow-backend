@@ -1,5 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { CampaignStatus } from '../../common/enums/campaign-status.enum.js';
+import { ContactTag } from '../../common/enums/contact-tag.enum.js';
 
 export type CampaignDocument = HydratedDocument<Campaign>;
 
@@ -17,17 +19,17 @@ export class Campaign {
 
     @Prop({
         type: [String],
-        enum: ['lead', 'premium', 'VIP'],
+        enum: Object.values(ContactTag),
         default: [],
     })
-    targetTags: ('lead' | 'premium' | 'VIP')[];
+    targetTags: ContactTag[];
 
     @Prop({
         type: String,
-        enum: ['draft', 'running', 'completed'],
-        default: 'draft',
+        enum: Object.values(CampaignStatus),
+        default: CampaignStatus.DRAFT,
     })
-    status: 'draft' | 'running' | 'completed';
+    status: CampaignStatus;
 
     @Prop({ required: true })
     scheduledAt?: Date;

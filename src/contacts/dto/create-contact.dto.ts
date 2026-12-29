@@ -7,6 +7,7 @@ import {
     IsString,
     Matches,
 } from 'class-validator';
+import { ContactTag } from '../../common/enums/contact-tag.enum.js';
 
 export class CreateContactDto {
     @IsString()
@@ -22,6 +23,6 @@ export class CreateContactDto {
 
     @IsOptional()
     @IsArray()
-    @IsEnum(['lead', 'premium', 'VIP'], { each: true })
-    tags?: ('lead' | 'premium' | 'VIP')[];
+    @IsEnum(ContactTag, { each: true })
+    tags?: ContactTag[];
 }

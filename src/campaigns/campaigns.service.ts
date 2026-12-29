@@ -5,6 +5,7 @@ import { CreateCampaignDto } from './dto/create-campaign.dto.js';
 import { CampaignDocument } from './schemas/campaign.schema.js';
 import { TemplatesService } from '../templates/templates.service.js';
 import { WorkspaceMembersService } from '../workspace-members/workspace-members.service.js';
+import { CampaignStatus } from '../common/enums/campaign-status.enum.js';
 
 @Injectable()
 export class CampaignsService {
@@ -45,7 +46,7 @@ export class CampaignsService {
             name: dto.name,
             templateId: new Types.ObjectId(dto.templateId),
             targetTags: dto.targetTags,
-            status: 'draft',
+            status: CampaignStatus.DRAFT,
             ...(dto.scheduledAt && {
                 scheduledAt: new Date(dto.scheduledAt),
             }),
@@ -77,7 +78,7 @@ export class CampaignsService {
             name: `Copy of ${campaign.name}`,
             templateId: campaign.templateId,
             targetTags: campaign.targetTags,
-            status: 'draft',
+            status: CampaignStatus.DRAFT,
             ...(campaign.scheduledAt && {
                 scheduledAt: campaign.scheduledAt,
             }),
@@ -122,7 +123,7 @@ export class CampaignsService {
         workspaceId: Types.ObjectId,
         userId: Types.ObjectId,
         dto: Partial<CreateCampaignDto> & {
-            status?: 'draft' | 'running' | 'completed';
+            status?: CampaignStatus;
         },
     ): Promise<CampaignDocument> {
         await this.checkWorkspaceMembership(workspaceId, userId);
@@ -177,12 +178,11 @@ export class CampaignsService {
         return campaign;
     }
 
-    // Used by CampaignMessagesService during sending.
     async updateStatus(
         id: Types.ObjectId,
         workspaceId: Types.ObjectId,
         userId: Types.ObjectId,
-        status: 'running' | 'completed',
+        status: CampaignStatus.RUNNING | CampaignStatus.COMPLETED,
     ): Promise<CampaignDocument> {
         await this.checkWorkspaceMembership(workspaceId, userId);
 

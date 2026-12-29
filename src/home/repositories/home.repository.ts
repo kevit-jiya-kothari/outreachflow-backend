@@ -7,6 +7,8 @@ import {
     CampaignMessage,
     CampaignMessageDocument,
 } from '../../campaign-messages/schemas/campaign-message.schema.js';
+import { CampaignStatus } from '../../common/enums/campaign-status.enum.js';
+import { CampaignMessageStatus } from '../../common/enums/campaign-message-status.enum.js';
 
 interface DashboardDateFilter {
     startDate: Date;
@@ -54,13 +56,13 @@ export class HomeRepository {
                 this.campaignModel
                     .countDocuments({
                         workspaceId,
-                        status: 'completed',
+                        status: CampaignStatus.COMPLETED,
                     })
                     .exec(),
                 this.campaignMessageModel
                     .countDocuments({
                         workspaceId,
-                        status: 'sent',
+                        status: CampaignMessageStatus.SENT,
                     })
                     .exec(),
                 this.contactModel.countDocuments({ workspaceId }).exec(),
