@@ -1,4 +1,5 @@
 import { IsArray, IsDateString, IsMongoId, IsNotEmpty, IsString, IsEnum } from 'class-validator';
+import { ContactTag } from '../../common/enums/contact-tag.enum.js';
 
 export class CreateCampaignDto {
     @IsString()
@@ -9,8 +10,8 @@ export class CreateCampaignDto {
     templateId: string;
 
     @IsArray()
-    @IsEnum(['lead', 'premium', 'VIP'], { each: true })
-    targetTags: ('lead' | 'premium' | 'VIP')[];
+    @IsEnum(ContactTag, { each: true })
+    targetTags: ContactTag[];
 
     @IsNotEmpty({ message: 'Scheduled date and time are required.' })
     @IsDateString({}, { message: 'Please provide a valid scheduled date and time.' })

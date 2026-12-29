@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { ContactTag } from '../../common/enums/contact-tag.enum.js';
 
 export type ContactDocument = HydratedDocument<Contact>;
 
@@ -16,10 +17,10 @@ export class Contact {
 
     @Prop({
         type: [String],
-        enum: ['lead', 'premium', 'VIP'],
+        enum: Object.values(ContactTag),
         default: [],
     })
-    tags: ('lead' | 'premium' | 'VIP')[];
+    tags: ContactTag[];
 
     @Prop({
         type: Types.ObjectId,

@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { CampaignMessageStatus } from '../../common/enums/campaign-message-status.enum.js';
 
 export type CampaignMessageDocument = HydratedDocument<CampaignMessage>;
 
@@ -35,10 +36,10 @@ export class CampaignMessage {
 
     @Prop({
         type: String,
-        enum: ['pending', 'sent', 'failed'],
-        default: 'pending',
+        enum: Object.values(CampaignMessageStatus),
+        default: CampaignMessageStatus.PENDING,
     })
-    status: 'pending' | 'sent' | 'failed';
+    status: CampaignMessageStatus;
 
     @Prop({ type: Date })
     sentAt?: Date;

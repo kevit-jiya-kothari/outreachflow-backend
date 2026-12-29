@@ -10,6 +10,8 @@ import { CampaignsService } from '../campaigns/campaigns.service.js';
 import { ContactsService } from '../contacts/contacts.service.js';
 import { TemplatesService } from '../templates/templates.service.js';
 import { EmailService } from '../email/email.service.js';
+import { CampaignMessageStatus } from '../common/enums/campaign-message-status.enum.js';
+import { CampaignStatus } from '../common/enums/campaign-status.enum.js';
 
 @Injectable()
 export class CampaignMessagesService {
@@ -47,7 +49,7 @@ export class CampaignMessagesService {
             recipientEmail: contact.email,
             recipientPhone: contact.phone,
             content: template.content,
-            status: 'pending',
+            status: CampaignMessageStatus.PENDING,
             workspaceId,
             createdBy: userId,
         };
@@ -138,7 +140,7 @@ export class CampaignMessagesService {
                 recipientEmail: contact.email,
                 recipientPhone: contact.phone,
                 content: template.content,
-                status: 'pending',
+                status: CampaignMessageStatus.PENDING,
                 workspaceId,
                 createdBy: userId,
             };
@@ -183,7 +185,12 @@ export class CampaignMessagesService {
             throw new BadRequestException('No pending messages available to send.');
         }
 
-        await this.campaignsService.updateStatus(campaignId, workspaceId, userId, 'running');
+        await this.campaignsService.updateStatus(
+            campaignId,
+            workspaceId,
+            userId,
+            CampaignStatus.RUNNING,
+        );
 
         let sentCount = 0;
         let failedCount = 0;
@@ -229,7 +236,12 @@ export class CampaignMessagesService {
             }
         }
 
-        await this.campaignsService.updateStatus(campaignId, workspaceId, userId, 'completed');
+        await this.campaignsService.updateStatus(
+            campaignId,
+            workspaceId,
+            userId,
+            CampaignStatus.COMPLETED,
+        );
 
         return {
             totalMessages: messages.length,

@@ -11,6 +11,7 @@ import { WorkspacesService } from '../workspaces/workspaces.service.js';
 import { WorkspaceMemberDocument } from './schemas/workspace-member.schema.js';
 import { UsersService } from '../users/users.service.js';
 import { EmailService } from '../email/email.service.js';
+import { WorkspaceMemberRole } from '../common/enums/workspace-member-role.enum.js';
 
 @Injectable()
 export class WorkspaceMembersService {
@@ -32,7 +33,7 @@ export class WorkspaceMembersService {
         requestingUserId: Types.ObjectId,
         name: string,
         email: string,
-        role: 'editor' | 'viewer' = 'viewer',
+        role: WorkspaceMemberRole = WorkspaceMemberRole.VIEWER,
     ): Promise<WorkspaceMemberDocument> {
         if (!(await this.isSuperAdmin(requestingUserId))) {
             throw new ForbiddenException('Only Super Admin can add workspace members');
@@ -119,7 +120,7 @@ export class WorkspaceMembersService {
         workspaceId: Types.ObjectId,
         memberId: Types.ObjectId,
         requestingUserId: Types.ObjectId,
-        role: 'editor' | 'viewer',
+        role: WorkspaceMemberRole,
     ): Promise<WorkspaceMemberDocument> {
         if (!(await this.isSuperAdmin(requestingUserId))) {
             throw new ForbiddenException('Only Super Admin can update workspace member roles');

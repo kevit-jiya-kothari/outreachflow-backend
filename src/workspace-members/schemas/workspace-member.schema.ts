@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import { WorkspaceMemberRole } from '../../common/enums/workspace-member-role.enum.js';
 
 export type WorkspaceMemberDocument = HydratedDocument<WorkspaceMember>;
 
@@ -21,11 +22,11 @@ export class WorkspaceMember {
 
     @Prop({
         type: String,
-        enum: ['editor', 'viewer'],
-        default: 'viewer',
+        enum: Object.values(WorkspaceMemberRole),
+        default: WorkspaceMemberRole.VIEWER,
         required: true,
     })
-    role: 'editor' | 'viewer';
+    role: WorkspaceMemberRole;
 }
 
 export const WorkspaceMemberSchema = SchemaFactory.createForClass(WorkspaceMember);
