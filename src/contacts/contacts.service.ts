@@ -5,6 +5,7 @@ import { WorkspaceMembersService } from '../workspace-members/workspace-members.
 import { CreateContactDto } from './dto/create-contact.dto.js';
 import { ContactDocument } from './schemas/contact.schema.js';
 import { ContactTag } from '../common/enums/contact-tag.enum.js';
+import { CONTACT_ERRORS } from './contact-error.js';
 
 @Injectable()
 export class ContactsService {
@@ -23,7 +24,7 @@ export class ContactsService {
         );
 
         if (!isMember) {
-            throw new ForbiddenException('You are not a member of this workspace');
+            throw new ForbiddenException(CONTACT_ERRORS.NOT_WORKSPACE_MEMBER);
         }
     }
 
@@ -71,7 +72,7 @@ export class ContactsService {
         });
 
         if (!contact) {
-            throw new NotFoundException('Contact not found');
+            throw new NotFoundException(CONTACT_ERRORS.NOT_FOUND);
         }
 
         return contact;
@@ -92,7 +93,7 @@ export class ContactsService {
         );
 
         if (!contact) {
-            throw new NotFoundException('Contact not found');
+            throw new NotFoundException(CONTACT_ERRORS.NOT_FOUND);
         }
 
         return contact;
@@ -110,7 +111,7 @@ export class ContactsService {
         });
 
         if (!contact) {
-            throw new NotFoundException('Contact not found');
+            throw new NotFoundException(CONTACT_ERRORS.NOT_FOUND);
         }
 
         return contact;

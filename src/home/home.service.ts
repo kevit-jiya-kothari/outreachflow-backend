@@ -2,6 +2,7 @@ import { Injectable, ForbiddenException, BadRequestException } from '@nestjs/com
 import { Types } from 'mongoose';
 import { HomeRepository } from './repositories/home.repository.js';
 import { WorkspaceMembersRepository } from '../workspace-members/repositories/workspace-members.repository.js';
+import { HOME_ERRORS } from './home-error.js';
 
 @Injectable()
 export class HomeService {
@@ -22,7 +23,7 @@ export class HomeService {
         });
 
         if (!membership) {
-            throw new ForbiddenException('You do not have access to this workspace.');
+            throw new ForbiddenException(HOME_ERRORS.NO_WORKSPACE_ACCESS);
         }
 
         const now = new Date();
@@ -40,9 +41,7 @@ export class HomeService {
             Number.isNaN(filterEndDate.getTime()) ||
             filterStartDate > filterEndDate
         ) {
-            throw new BadRequestException(
-                'Invalid date range. The end date cannot be before the start date.',
-            );
+            throw new BadRequestException(HOME_ERRORS.INVALID_DATE_RANGE);
         }
 
         const dateFilter = {
@@ -80,7 +79,7 @@ export class HomeService {
 
     private parseDate(value: string, boundary: 'start' | 'end'): Date {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-            throw new BadRequestException('Invalid date format.');
+            throw new BadRequestException(HOME_ERRORS.INVALID_DATE_FORMAT);
         }
 
         const [year, month, day] = value.split('-').map(Number);
@@ -96,7 +95,7 @@ export class HomeService {
             date.getMonth() !== month - 1 ||
             date.getDate() !== day
         ) {
-            throw new BadRequestException('Invalid calendar date.');
+            throw new BadRequestException(HOME_ERRORS.INVALID_CALENDAR_DATE);
         }
 
         return date;

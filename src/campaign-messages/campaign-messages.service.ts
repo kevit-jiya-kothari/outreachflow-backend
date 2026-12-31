@@ -1,17 +1,16 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { Types } from 'mongoose';
-import {
-    CampaignMessagesRepository,
-    CreateCampaignMessageData,
-} from './repositories/campaign-messages.repository.js';
+import { CampaignMessagesRepository } from './repositories/campaign-messages.repository.js';
+import type { CreateCampaignMessageData } from './campaign-message.interface.js';
 import { CreateCampaignMessageDto } from './dto/create-campaign-message.dto.js';
-import { CampaignMessageDocument } from './schemas/campaign-message.schema.js';
+import type { CampaignMessageDocument } from './schemas/campaign-message.schema.js';
 import { CampaignsService } from '../campaigns/campaigns.service.js';
 import { ContactsService } from '../contacts/contacts.service.js';
 import { TemplatesService } from '../templates/templates.service.js';
 import { EmailService } from '../email/email.service.js';
 import { CampaignMessageStatus } from '../common/enums/campaign-message-status.enum.js';
 import { CampaignStatus } from '../common/enums/campaign-status.enum.js';
+import { CAMPAIGN_MESSAGE_ERRORS } from './campaign-message-error.js';
 
 @Injectable()
 export class CampaignMessagesService {
@@ -80,7 +79,7 @@ export class CampaignMessagesService {
         const message = await this.campaignMessagesRepository.findById(id, { workspaceId });
 
         if (!message) {
-            throw new NotFoundException('Campaign message not found');
+            throw new NotFoundException(CAMPAIGN_MESSAGE_ERRORS.NOT_FOUND);
         }
 
         return message;
@@ -97,8 +96,8 @@ export class CampaignMessagesService {
     }> {
         const campaign = await this.campaignsService.findOne(campaignId, workspaceId, userId);
 
-        if (campaign.status !== 'draft') {
-            throw new BadRequestException('Messages can only be generated for draft campaigns.');
+        if (campaign.status !== CampaignStatus.DRAFT) {
+            throw new BadRequestException(CAMPAIGN_MESSAGE_ERRORS.ONLY_DRAFT_CAMPAIGN);
         }
 
         const contacts = await this.contactsService.findByWorkspaceAndTags(
@@ -111,7 +110,6 @@ export class CampaignMessagesService {
 
         const matchingContactIds = contacts.map(contact => contact._id);
 
-        // Sent and failed messages are never deleted.
         await this.campaignMessagesRepository.deleteOutdatedPendingMessages(
             campaignId,
             workspaceId,
@@ -169,20 +167,22 @@ export class CampaignMessagesService {
     }> {
         const campaign = await this.campaignsService.findOne(campaignId, workspaceId, userId);
 
-        if (campaign.status === 'completed') {
-            throw new BadRequestException('This campaign has already been completed.');
+        if (campaign.status === CampaignStatus.COMPLETED) {
+            throw new BadRequestException(CAMPAIGN_MESSAGE_ERRORS.CAMPAIGN_ALREADY_COMPLETED);
         }
 
-        if (campaign.status === 'running') {
-            throw new BadRequestException('This campaign is already running.');
+        if (campaign.status === CampaignStatus.RUNNING) {
+            throw new BadRequestException(CAMPAIGN_MESSAGE_ERRORS.CAMPAIGN_ALREADY_RUNNING);
         }
 
         const messages = await this.findAll(campaignId, workspaceId, userId);
 
-        const pendingMessages = messages.filter(message => message.status === 'pending');
+        const pendingMessages = messages.filter(
+            message => message.status === CampaignMessageStatus.PENDING,
+        );
 
         if (pendingMessages.length === 0) {
-            throw new BadRequestException('No pending messages available to send.');
+            throw new BadRequestException(CAMPAIGN_MESSAGE_ERRORS.NO_PENDING_MESSAGES);
         }
 
         await this.campaignsService.updateStatus(
@@ -210,7 +210,7 @@ export class CampaignMessagesService {
                         campaignId,
                     },
                     {
-                        status: 'sent',
+                        status: CampaignMessageStatus.SENT,
                         sentAt: new Date(),
                     },
                 );
@@ -218,7 +218,9 @@ export class CampaignMessagesService {
                 sentCount++;
             } catch (error) {
                 const errorMessage =
-                    error instanceof Error ? error.message : 'Unable to send campaign email.';
+                    error instanceof Error
+                        ? error.message
+                        : CAMPAIGN_MESSAGE_ERRORS.EMAIL_SEND_FAILED;
 
                 await this.campaignMessagesRepository.update(
                     message._id,
@@ -227,7 +229,7 @@ export class CampaignMessagesService {
                         campaignId,
                     },
                     {
-                        status: 'failed',
+                        status: CampaignMessageStatus.FAILED,
                         errorMessage,
                     },
                 );

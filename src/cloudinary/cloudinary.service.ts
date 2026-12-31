@@ -2,13 +2,8 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary, UploadApiResponse, UploadApiErrorResponse } from 'cloudinary';
 import { Readable } from 'stream';
-
-interface MulterFile {
-    buffer: Buffer;
-    originalname: string;
-    mimetype: string;
-    size: number;
-}
+import type { MulterFile } from './cloudinary.interface.js';
+import { CLOUDINARY_ERRORS } from './cloudinary-error.js';
 
 @Injectable()
 export class CloudinaryService {
@@ -32,7 +27,9 @@ export class CloudinaryService {
                     result: UploadApiResponse | undefined,
                 ) => {
                     if (error || !result) {
-                        reject(new InternalServerErrorException('Image upload failed.'));
+                        reject(
+                            new InternalServerErrorException(CLOUDINARY_ERRORS.IMAGE_UPLOAD_FAILED),
+                        );
                         return;
                     }
 
@@ -53,9 +50,7 @@ export class CloudinaryService {
         console.log('Cloudinary deletion response:', result);
 
         if (result.result !== 'ok') {
-            throw new Error(
-                `Cloudinary image deletion failed. Public ID: ${publicId}, Result: ${result.result}`,
-            );
+            throw new Error(CLOUDINARY_ERRORS.IMAGE_DELETION_FAILED(publicId, result.result));
         }
     }
 }

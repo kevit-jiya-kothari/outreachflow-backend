@@ -1,18 +1,11 @@
 import { Body, Controller, Post, Get, UseGuards, Req } from '@nestjs/common';
-import { Request } from 'express';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { ActivateAccountDto } from './dto/activate-account.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
-
-interface AuthenticatedRequest extends Request {
-    user: {
-        userId: string;
-        email: string;
-    };
-}
+import type { AuthenticatedRequest } from './auth.interface.js';
 
 @Controller('auth')
 export class AuthController {

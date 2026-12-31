@@ -9,27 +9,12 @@ import {
 } from '../../campaign-messages/schemas/campaign-message.schema.js';
 import { CampaignStatus } from '../../common/enums/campaign-status.enum.js';
 import { CampaignMessageStatus } from '../../common/enums/campaign-message-status.enum.js';
-
-interface DashboardDateFilter {
-    startDate: Date;
-    endDate: Date;
-}
-
-export interface CampaignsCompletedPerDay {
-    date: string;
-    count: number;
-}
-
-export interface MessagesSentPerDay {
-    date: string;
-    type: 'text' | 'image';
-    count: number;
-}
-
-export interface ContactsReachedPerDay {
-    date: string;
-    count: number;
-}
+import type {
+    DashboardDateFilter,
+    CampaignsCompletedPerDay,
+    MessagesSentPerDay,
+    ContactsReachedPerDay,
+} from '../home.interface.js';
 
 @Injectable()
 export class HomeRepository {
@@ -53,18 +38,21 @@ export class HomeRepository {
         const [totalCampaigns, completedCampaigns, messagesSent, totalContacts] = await Promise.all(
             [
                 this.campaignModel.countDocuments({ workspaceId }).exec(),
+
                 this.campaignModel
                     .countDocuments({
                         workspaceId,
                         status: CampaignStatus.COMPLETED,
                     })
                     .exec(),
+
                 this.campaignMessageModel
                     .countDocuments({
                         workspaceId,
                         status: CampaignMessageStatus.SENT,
                     })
                     .exec(),
+
                 this.contactModel.countDocuments({ workspaceId }).exec(),
             ],
         );
@@ -86,7 +74,7 @@ export class HomeRepository {
                 {
                     $match: {
                         workspaceId,
-                        status: 'completed',
+                        status: CampaignStatus.COMPLETED,
                     },
                 },
                 {
@@ -137,7 +125,7 @@ export class HomeRepository {
                 {
                     $match: {
                         workspaceId,
-                        status: 'sent',
+                        status: CampaignMessageStatus.SENT,
                         sentAt: {
                             $gte: dateFilter.startDate,
                             $lte: dateFilter.endDate,
@@ -199,7 +187,7 @@ export class HomeRepository {
                 {
                     $match: {
                         workspaceId,
-                        status: 'sent',
+                        status: CampaignMessageStatus.SENT,
                         sentAt: {
                             $gte: dateFilter.startDate,
                             $lte: dateFilter.endDate,

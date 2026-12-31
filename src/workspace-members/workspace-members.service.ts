@@ -8,10 +8,11 @@ import { Types } from 'mongoose';
 import { randomBytes, createHash } from 'crypto';
 import { WorkspaceMembersRepository } from './repositories/workspace-members.repository.js';
 import { WorkspacesService } from '../workspaces/workspaces.service.js';
-import { WorkspaceMemberDocument } from './schemas/workspace-member.schema.js';
+import type { WorkspaceMemberDocument } from './schemas/workspace-member.schema.js';
 import { UsersService } from '../users/users.service.js';
 import { EmailService } from '../email/email.service.js';
 import { WorkspaceMemberRole } from '../common/enums/workspace-member-role.enum.js';
+import { WORKSPACE_MEMBER_ERRORS } from './workspace-member-error.js';
 
 @Injectable()
 export class WorkspaceMembersService {
@@ -36,13 +37,13 @@ export class WorkspaceMembersService {
         role: WorkspaceMemberRole = WorkspaceMemberRole.VIEWER,
     ): Promise<WorkspaceMemberDocument> {
         if (!(await this.isSuperAdmin(requestingUserId))) {
-            throw new ForbiddenException('Only Super Admin can add workspace members');
+            throw new ForbiddenException(WORKSPACE_MEMBER_ERRORS.ONLY_SUPER_ADMIN_ADD);
         }
 
         const workspace = await this.workspacesService.findById(workspaceId);
 
         if (!workspace) {
-            throw new NotFoundException('Workspace not found');
+            throw new NotFoundException(WORKSPACE_MEMBER_ERRORS.WORKSPACE_NOT_FOUND);
         }
 
         const normalizedEmail = email.trim().toLowerCase();
@@ -96,7 +97,7 @@ export class WorkspaceMembersService {
         });
 
         if (existingMember) {
-            throw new ConflictException('User is already a workspace member');
+            throw new ConflictException(WORKSPACE_MEMBER_ERRORS.USER_ALREADY_MEMBER);
         }
 
         const membership = await this.membersRepository.create({
@@ -123,7 +124,7 @@ export class WorkspaceMembersService {
         role: WorkspaceMemberRole,
     ): Promise<WorkspaceMemberDocument> {
         if (!(await this.isSuperAdmin(requestingUserId))) {
-            throw new ForbiddenException('Only Super Admin can update workspace member roles');
+            throw new ForbiddenException(WORKSPACE_MEMBER_ERRORS.ONLY_SUPER_ADMIN_UPDATE);
         }
 
         const targetMember = await this.membersRepository.findOne({
@@ -132,7 +133,7 @@ export class WorkspaceMembersService {
         });
 
         if (!targetMember) {
-            throw new NotFoundException('Workspace member not found');
+            throw new NotFoundException(WORKSPACE_MEMBER_ERRORS.MEMBER_NOT_FOUND);
         }
 
         const updatedMember = await this.membersRepository.update(
@@ -142,7 +143,7 @@ export class WorkspaceMembersService {
         );
 
         if (!updatedMember) {
-            throw new NotFoundException('Workspace member not found');
+            throw new NotFoundException(WORKSPACE_MEMBER_ERRORS.MEMBER_NOT_FOUND);
         }
 
         return updatedMember;
@@ -155,7 +156,7 @@ export class WorkspaceMembersService {
         const workspace = await this.workspacesService.findById(workspaceId);
 
         if (!workspace) {
-            throw new NotFoundException('Workspace not found');
+            throw new NotFoundException(WORKSPACE_MEMBER_ERRORS.WORKSPACE_NOT_FOUND);
         }
 
         const isAdmin = await this.isSuperAdmin(requestingUserId);
@@ -167,7 +168,7 @@ export class WorkspaceMembersService {
             });
 
             if (!membership) {
-                throw new ForbiddenException('You are not a member of this workspace');
+                throw new ForbiddenException(WORKSPACE_MEMBER_ERRORS.NOT_WORKSPACE_MEMBER);
             }
         }
 
@@ -184,7 +185,7 @@ export class WorkspaceMembersService {
         requestingUserId: Types.ObjectId,
     ): Promise<WorkspaceMemberDocument> {
         if (!(await this.isSuperAdmin(requestingUserId))) {
-            throw new ForbiddenException('Only Super Admin can remove workspace members');
+            throw new ForbiddenException(WORKSPACE_MEMBER_ERRORS.ONLY_SUPER_ADMIN_REMOVE);
         }
 
         const targetMember = await this.membersRepository.findOne({
@@ -193,13 +194,13 @@ export class WorkspaceMembersService {
         });
 
         if (!targetMember) {
-            throw new NotFoundException('Workspace member not found');
+            throw new NotFoundException(WORKSPACE_MEMBER_ERRORS.MEMBER_NOT_FOUND);
         }
 
         const deletedMember = await this.membersRepository.delete(memberId, { workspaceId });
 
         if (!deletedMember) {
-            throw new NotFoundException('Workspace member not found');
+            throw new NotFoundException(WORKSPACE_MEMBER_ERRORS.MEMBER_NOT_FOUND);
         }
 
         return deletedMember;

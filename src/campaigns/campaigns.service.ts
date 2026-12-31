@@ -1,11 +1,13 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { Types } from 'mongoose';
-import { CampaignsRepository, CreateCampaignData } from './repositories/campaigns.repository.js';
+import { CampaignsRepository } from './repositories/campaigns.repository.js';
+import type { CreateCampaignData } from './campaigns.interface.js';
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
-import { CampaignDocument } from './schemas/campaign.schema.js';
+import type { CampaignDocument } from './schemas/campaign.schema.js';
 import { TemplatesService } from '../templates/templates.service.js';
 import { WorkspaceMembersService } from '../workspace-members/workspace-members.service.js';
 import { CampaignStatus } from '../common/enums/campaign-status.enum.js';
+import { CAMPAIGN_ERRORS } from './campaign-error.js';
 
 @Injectable()
 export class CampaignsService {
@@ -22,7 +24,7 @@ export class CampaignsService {
         const isMember = await this.workspaceMembersService.isWorkspaceMember(workspaceId, userId);
 
         if (!isMember) {
-            throw new ForbiddenException('You are not a member of this workspace');
+            throw new ForbiddenException(CAMPAIGN_ERRORS.NOT_WORKSPACE_MEMBER);
         }
     }
 
@@ -69,7 +71,7 @@ export class CampaignsService {
         });
 
         if (!campaign) {
-            throw new NotFoundException('Campaign not found');
+            throw new NotFoundException(CAMPAIGN_ERRORS.NOT_FOUND);
         }
 
         await this.validateTemplate(campaign.templateId, workspaceId);
@@ -112,7 +114,7 @@ export class CampaignsService {
         });
 
         if (!campaign) {
-            throw new NotFoundException('Campaign not found');
+            throw new NotFoundException(CAMPAIGN_ERRORS.NOT_FOUND);
         }
 
         return campaign;
@@ -136,11 +138,11 @@ export class CampaignsService {
         );
 
         if (!existingCampaign) {
-            throw new NotFoundException('Campaign not found');
+            throw new NotFoundException(CAMPAIGN_ERRORS.NOT_FOUND);
         }
 
-        if (existingCampaign.status !== 'draft') {
-            throw new ForbiddenException('Only draft campaigns can be updated.');
+        if (existingCampaign.status !== CampaignStatus.DRAFT) {
+            throw new ForbiddenException(CAMPAIGN_ERRORS.ONLY_DRAFT_CAN_BE_UPDATED);
         }
 
         if (dto.templateId !== undefined) {
@@ -172,7 +174,7 @@ export class CampaignsService {
         );
 
         if (!campaign) {
-            throw new NotFoundException('Campaign not found');
+            throw new NotFoundException(CAMPAIGN_ERRORS.NOT_FOUND);
         }
 
         return campaign;
@@ -194,14 +196,16 @@ export class CampaignsService {
         );
 
         if (!existingCampaign) {
-            throw new NotFoundException('Campaign not found');
+            throw new NotFoundException(CAMPAIGN_ERRORS.NOT_FOUND);
         }
 
         if (
-            (status === 'running' && existingCampaign.status !== 'draft') ||
-            (status === 'completed' && existingCampaign.status !== 'running')
+            (status === CampaignStatus.RUNNING &&
+                existingCampaign.status !== CampaignStatus.DRAFT) ||
+            (status === CampaignStatus.COMPLETED &&
+                existingCampaign.status !== CampaignStatus.RUNNING)
         ) {
-            throw new ForbiddenException('Invalid campaign status transition.');
+            throw new ForbiddenException(CAMPAIGN_ERRORS.INVALID_STATUS_TRANSITION);
         }
 
         const campaign: CampaignDocument | null = await this.campaignsRepository.update(
@@ -209,12 +213,14 @@ export class CampaignsService {
             { workspaceId },
             {
                 status,
-                ...(status === 'completed' && { completedAt: new Date() }),
+                ...(status === CampaignStatus.COMPLETED && {
+                    completedAt: new Date(),
+                }),
             },
         );
 
         if (!campaign) {
-            throw new NotFoundException('Campaign not found');
+            throw new NotFoundException(CAMPAIGN_ERRORS.NOT_FOUND);
         }
 
         return campaign;
@@ -232,7 +238,7 @@ export class CampaignsService {
         });
 
         if (!campaign) {
-            throw new NotFoundException('Campaign not found');
+            throw new NotFoundException(CAMPAIGN_ERRORS.NOT_FOUND);
         }
 
         return campaign;

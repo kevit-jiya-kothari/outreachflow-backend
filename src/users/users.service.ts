@@ -11,6 +11,7 @@ import { UsersRepository } from './repositories/users.repository.js';
 import { EmailService } from '../email/email.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { USER_ERRORS } from './user-error.js';
 
 @Injectable()
 export class UsersService {
@@ -72,7 +73,7 @@ export class UsersService {
         const user = await this.usersRepository.findById(userId);
 
         if (!user) {
-            throw new NotFoundException('User account not found.');
+            throw new NotFoundException(USER_ERRORS.ACCOUNT_NOT_FOUND);
         }
 
         return {
@@ -92,7 +93,7 @@ export class UsersService {
         });
 
         if (!user) {
-            throw new NotFoundException('User account not found.');
+            throw new NotFoundException(USER_ERRORS.ACCOUNT_NOT_FOUND);
         }
 
         return {
@@ -112,7 +113,7 @@ export class UsersService {
         const user = await this.usersRepository.findByIdWithPassword(userId);
 
         if (!user || !user.password) {
-            throw new NotFoundException('User account not found.');
+            throw new NotFoundException(USER_ERRORS.ACCOUNT_NOT_FOUND);
         }
 
         const isPasswordValid = await bcrypt.compare(
@@ -121,17 +122,15 @@ export class UsersService {
         );
 
         if (!isPasswordValid) {
-            throw new UnauthorizedException('Current password is incorrect.');
+            throw new UnauthorizedException(USER_ERRORS.CURRENT_PASSWORD_INCORRECT);
         }
 
         if (changePasswordDto.newPassword !== changePasswordDto.confirmPassword) {
-            throw new BadRequestException('New password and confirm password do not match.');
+            throw new BadRequestException(USER_ERRORS.PASSWORD_MISMATCH);
         }
 
         if (changePasswordDto.currentPassword === changePasswordDto.newPassword) {
-            throw new BadRequestException(
-                'New password must be different from your current password.',
-            );
+            throw new BadRequestException(USER_ERRORS.PASSWORD_MUST_BE_DIFFERENT);
         }
 
         const hashedPassword = await bcrypt.hash(changePasswordDto.newPassword, 12);
@@ -139,7 +138,7 @@ export class UsersService {
         const updatedUser = await this.usersRepository.changeUserPassword(userId, hashedPassword);
 
         if (!updatedUser) {
-            throw new BadRequestException('Unable to change password.');
+            throw new BadRequestException(USER_ERRORS.PASSWORD_CHANGE_FAILED);
         }
 
         return {

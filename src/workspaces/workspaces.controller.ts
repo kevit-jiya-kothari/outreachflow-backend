@@ -10,9 +10,7 @@ import {
     UseGuards,
     UnauthorizedException,
     ForbiddenException,
-    BadRequestException,
 } from '@nestjs/common';
-import type { Request } from 'express';
 import { Types } from 'mongoose';
 import { WorkspacesService } from './workspaces.service.js';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto.js';
@@ -20,13 +18,9 @@ import { UpdateWorkspaceDto } from './dto/update-workspace.dto.js';
 import { WorkspaceDocument } from './schemas/workspace.schema.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { UsersService } from '../users/users.service.js';
-
-interface AuthenticatedRequest extends Request {
-    user: {
-        sub: string;
-        email: string;
-    };
-}
+import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe.js';
+import type { AuthenticatedRequest } from './workspaces.interface.js';
+import { WORKSPACE_ERRORS } from './workspace-error.js';
 
 @Controller('workspaces')
 @UseGuards(JwtAuthGuard)
@@ -41,19 +35,19 @@ export class WorkspacesController {
         @Body() dto: CreateWorkspaceDto,
         @Req() request: AuthenticatedRequest,
     ): Promise<WorkspaceDocument> {
-        const ownerId = new Types.ObjectId(request.user.sub);
+        const ownerId = new ParseObjectIdPipe().transform(request.user.sub);
 
         return this.workspacesService.createWorkspace(dto.name, ownerId);
     }
 
     @Get()
     async findMyWorkspaces(@Req() request: AuthenticatedRequest): Promise<WorkspaceDocument[]> {
-        const userId = new Types.ObjectId(request.user.sub);
+        const userId = new ParseObjectIdPipe().transform(request.user.sub);
 
         const user = await this.usersService.findById(userId);
 
         if (!user) {
-            throw new UnauthorizedException('User not found');
+            throw new UnauthorizedException(WORKSPACE_ERRORS.USER_NOT_FOUND);
         }
 
         if (user.isSuperAdmin) {
@@ -67,33 +61,32 @@ export class WorkspacesController {
         workspaceId: Types.ObjectId,
         request: AuthenticatedRequest,
     ): Promise<void> {
-        const userId = new Types.ObjectId(request.user.sub);
+        const userId = new ParseObjectIdPipe().transform(request.user.sub);
 
         const user = await this.usersService.findById(userId);
 
         if (!user) {
-            throw new UnauthorizedException('User not found');
+            throw new UnauthorizedException(WORKSPACE_ERRORS.USER_NOT_FOUND);
         }
 
         const workspace = await this.workspacesService.findById(workspaceId);
 
         if (!workspace) {
-            throw new UnauthorizedException('Workspace not found');
+            throw new UnauthorizedException(WORKSPACE_ERRORS.NOT_FOUND);
         }
 
         if (!user.isSuperAdmin && workspace.ownerId.toString() !== userId.toString()) {
-            throw new ForbiddenException('You are not authorized to manage this workspace');
+            throw new ForbiddenException(WORKSPACE_ERRORS.NOT_AUTHORIZED);
         }
     }
 
     @Patch(':id')
     async updateWorkspace(
-        @Param('id') id: string,
+        @Param('id', new ParseObjectIdPipe(WORKSPACE_ERRORS.INVALID_ID))
+        workspaceId: Types.ObjectId,
         @Body() dto: UpdateWorkspaceDto,
         @Req() request: AuthenticatedRequest,
     ): Promise<WorkspaceDocument> {
-        const workspaceId = this.validateMongoId(id);
-
         await this.checkWorkspacePermission(workspaceId, request);
 
         return this.workspacesService.updateWorkspace(workspaceId, dto.name);
@@ -101,11 +94,10 @@ export class WorkspacesController {
 
     @Delete(':id')
     async deleteWorkspace(
-        @Param('id') id: string,
+        @Param('id', new ParseObjectIdPipe(WORKSPACE_ERRORS.INVALID_ID))
+        workspaceId: Types.ObjectId,
         @Req() request: AuthenticatedRequest,
     ): Promise<{ message: string }> {
-        const workspaceId = this.validateMongoId(id);
-
         await this.checkWorkspacePermission(workspaceId, request);
 
         await this.workspacesService.deleteWorkspace(workspaceId);
@@ -113,13 +105,5 @@ export class WorkspacesController {
         return {
             message: 'Workspace deleted successfully',
         };
-    }
-
-    private validateMongoId(id: string): Types.ObjectId {
-        if (!Types.ObjectId.isValid(id)) {
-            throw new BadRequestException('Invalid workspace ID');
-        }
-
-        return new Types.ObjectId(id);
     }
 }

@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
+import { EMAIL_ERRORS } from './email-error.js';
 
 @Injectable()
 export class EmailService {
@@ -25,8 +26,7 @@ export class EmailService {
     }
 
     async sendActivationEmail(email: string, name: string, token: string): Promise<void> {
-        const activationLink =
-            `${this.frontendUrl}/activate-account?token=${encodeURIComponent(token)}`;
+        const activationLink = `${this.frontendUrl}/activate-account?token=${encodeURIComponent(token)}`;
 
         try {
             await this.transporter.sendMail({
@@ -45,7 +45,7 @@ export class EmailService {
                 `,
             });
         } catch {
-            throw new InternalServerErrorException('Unable to send activation email.');
+            throw new InternalServerErrorException(EMAIL_ERRORS.ACTIVATION_EMAIL_FAILED);
         }
     }
 
@@ -74,7 +74,7 @@ export class EmailService {
                 `,
             });
         } catch {
-            throw new InternalServerErrorException('Unable to send password reset email.');
+            throw new InternalServerErrorException(EMAIL_ERRORS.PASSWORD_RESET_EMAIL_FAILED);
         }
     }
 
@@ -87,7 +87,7 @@ export class EmailService {
                 text: content,
             });
         } catch {
-            throw new InternalServerErrorException('Unable to send campaign email.');
+            throw new InternalServerErrorException(EMAIL_ERRORS.CAMPAIGN_EMAIL_FAILED);
         }
     }
 }
