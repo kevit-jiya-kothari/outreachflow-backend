@@ -17,34 +17,18 @@ import {
     FileTypeValidator,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Request } from 'express';
 import { Types } from 'mongoose';
 import { TemplatesService } from './templates.service.js';
 import { CreateTemplateDto } from './dto/create-template.dto.js';
 import { TemplateDocument } from './schemas/template.schema.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
-
-interface MulterFile {
-    buffer: Buffer;
-    originalname: string;
-    mimetype: string;
-    size: number;
-}
-
-interface AuthenticatedRequest extends Request {
-    user: {
-        sub: string;
-        email: string;
-    };
-}
-
-interface ImageUploadResponse {
-    imageUrl: string;
-    imageName: string;
-    imagePublicId: string;
-    imageUploadedAt: string;
-}
+import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe.js';
+import type {
+    AuthenticatedRequest,
+    ImageUploadResponse,
+    MulterFile,
+} from './templates.interface.js';
 
 @Controller('templates')
 @UseGuards(JwtAuthGuard)
@@ -53,14 +37,6 @@ export class TemplatesController {
         private readonly templatesService: TemplatesService,
         private readonly cloudinaryService: CloudinaryService,
     ) {}
-
-    private parseObjectId(id: string): Types.ObjectId {
-        if (!Types.ObjectId.isValid(id)) {
-            throw new BadRequestException('Invalid ID');
-        }
-
-        return new Types.ObjectId(id);
-    }
 
     @Post('upload-image')
     @UseInterceptors(
@@ -113,53 +89,45 @@ export class TemplatesController {
     @Post()
     async create(
         @Body() dto: CreateTemplateDto,
-        @Query('workspaceId') workspaceId: string,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
         @Req() request: AuthenticatedRequest,
     ): Promise<TemplateDocument> {
         return this.templatesService.create(
             dto,
-            this.parseObjectId(workspaceId),
-            this.parseObjectId(request.user.sub),
+            workspaceId,
+            new ParseObjectIdPipe().transform(request.user.sub),
         );
     }
 
     @Get()
-    async findAll(@Query('workspaceId') workspaceId: string): Promise<TemplateDocument[]> {
-        return this.templatesService.findAll(this.parseObjectId(workspaceId));
+    async findAll(
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
+    ): Promise<TemplateDocument[]> {
+        return this.templatesService.findAll(workspaceId);
     }
 
     @Get(':id')
     async findOne(
-        @Param('id') id: string,
-        @Query('workspaceId') workspaceId: string,
+        @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
     ): Promise<TemplateDocument> {
-        return this.templatesService.findOne(
-            this.parseObjectId(id),
-            this.parseObjectId(workspaceId),
-        );
+        return this.templatesService.findOne(id, workspaceId);
     }
 
     @Put(':id')
     async update(
-        @Param('id') id: string,
-        @Query('workspaceId') workspaceId: string,
+        @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
         @Body() dto: CreateTemplateDto,
     ): Promise<TemplateDocument> {
-        return this.templatesService.update(
-            this.parseObjectId(id),
-            this.parseObjectId(workspaceId),
-            dto,
-        );
+        return this.templatesService.update(id, workspaceId, dto);
     }
 
     @Delete(':id')
     async delete(
-        @Param('id') id: string,
-        @Query('workspaceId') workspaceId: string,
+        @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
     ): Promise<TemplateDocument> {
-        return this.templatesService.delete(
-            this.parseObjectId(id),
-            this.parseObjectId(workspaceId),
-        );
+        return this.templatesService.delete(id, workspaceId);
     }
 }

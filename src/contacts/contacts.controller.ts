@@ -1,5 +1,4 @@
 import {
-    BadRequestException,
     Body,
     Controller,
     Delete,
@@ -11,95 +10,81 @@ import {
     Req,
     UseGuards,
 } from '@nestjs/common';
-import type { Request } from 'express';
 import { Types } from 'mongoose';
 import { ContactsService } from './contacts.service.js';
 import { CreateContactDto } from './dto/create-contact.dto.js';
 import { ContactDocument } from './schemas/contact.schema.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-
-interface AuthenticatedRequest extends Request {
-    user: {
-        sub: string;
-        email: string;
-    };
-}
+import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe.js';
+import type { AuthenticatedRequest } from './contacts.interface.js';
 
 @Controller('contacts')
 @UseGuards(JwtAuthGuard)
 export class ContactsController {
     constructor(private readonly contactsService: ContactsService) {}
 
-    private parseObjectId(id: string): Types.ObjectId {
-        if (!id || !Types.ObjectId.isValid(id)) {
-            throw new BadRequestException('Invalid ID');
-        }
-
-        return new Types.ObjectId(id);
-    }
-
     @Post()
     async create(
         @Body() dto: CreateContactDto,
-        @Query('workspaceId') workspaceId: string,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
         @Req() request: AuthenticatedRequest,
     ): Promise<ContactDocument> {
         return this.contactsService.create(
             dto,
-            this.parseObjectId(workspaceId),
-            this.parseObjectId(request.user.sub),
+            workspaceId,
+            new ParseObjectIdPipe().transform(request.user.sub),
         );
     }
 
     @Get()
     async findAll(
-        @Query('workspaceId') workspaceId: string,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
         @Req() request: AuthenticatedRequest,
     ): Promise<ContactDocument[]> {
         return this.contactsService.findAll(
-            this.parseObjectId(workspaceId),
-            this.parseObjectId(request.user.sub),
+            workspaceId,
+            new ParseObjectIdPipe().transform(request.user.sub),
         );
     }
 
     @Get(':id')
     async findOne(
-        @Param('id') id: string,
-        @Query('workspaceId') workspaceId: string,
+        @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
         @Req() request: AuthenticatedRequest,
     ): Promise<ContactDocument> {
         return this.contactsService.findOne(
-            this.parseObjectId(id),
-            this.parseObjectId(workspaceId),
-            this.parseObjectId(request.user.sub),
+            id,
+            workspaceId,
+            new ParseObjectIdPipe().transform(request.user.sub),
         );
     }
 
     @Put(':id')
     async update(
-        @Param('id') id: string,
-        @Query('workspaceId') workspaceId: string,
+        @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
         @Body() dto: CreateContactDto,
         @Req() request: AuthenticatedRequest,
     ): Promise<ContactDocument> {
         return this.contactsService.update(
-            this.parseObjectId(id),
-            this.parseObjectId(workspaceId),
-            this.parseObjectId(request.user.sub),
+            id,
+            workspaceId,
+            new ParseObjectIdPipe().transform(request.user.sub),
             dto,
         );
     }
 
     @Delete(':id')
     async remove(
-        @Param('id') id: string,
-        @Query('workspaceId') workspaceId: string,
+        @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+        @Query('workspaceId', ParseObjectIdPipe) workspaceId: Types.ObjectId,
         @Req() request: AuthenticatedRequest,
     ): Promise<ContactDocument> {
         return this.contactsService.remove(
-            this.parseObjectId(id),
-            this.parseObjectId(workspaceId),
-            this.parseObjectId(request.user.sub),
+            id,
+            workspaceId,
+            new ParseObjectIdPipe().transform(request.user.sub),
         );
     }
 }

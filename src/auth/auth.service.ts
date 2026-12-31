@@ -5,12 +5,12 @@ import {
     BadRequestException,
 } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
-import { LoginDto } from './dto/login.dto.js';
+import type { LoginDto } from './dto/login.dto.js';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
-import { createHash } from 'crypto';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { EmailService } from '../email/email.service.js';
+import { AUTH_ERRORS } from './auth-error.js';
 
 @Injectable()
 export class AuthService {
@@ -27,17 +27,17 @@ export class AuthService {
         const user = await this.usersService.findByEmailWithPassword(email);
 
         if (!user || !user.password) {
-            throw new UnauthorizedException('Invalid email or password');
+            throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
         }
 
         const isPasswordValid = await bcrypt.compare(password, user.password);
 
         if (!isPasswordValid) {
-            throw new UnauthorizedException('Invalid email or password');
+            throw new UnauthorizedException(AUTH_ERRORS.INVALID_CREDENTIALS);
         }
 
         if (!user.isActive || !user.isEmailVerified) {
-            throw new ForbiddenException('Please activate your account before logging in.');
+            throw new ForbiddenException(AUTH_ERRORS.ACCOUNT_NOT_ACTIVATED);
         }
 
         const payload = {
@@ -67,18 +67,18 @@ export class AuthService {
         const user = await this.usersService.findByActivationTokenHash(tokenHash);
 
         if (!user) {
-            throw new BadRequestException('Invalid or already used activation link');
+            throw new BadRequestException(AUTH_ERRORS.INVALID_ACTIVATION_LINK);
         }
 
         if (
             !user.activationTokenExpiresAt ||
             user.activationTokenExpiresAt.getTime() <= Date.now()
         ) {
-            throw new BadRequestException('Activation link has expired');
+            throw new BadRequestException(AUTH_ERRORS.ACTIVATION_LINK_EXPIRED);
         }
 
         if (user.isActive || user.isEmailVerified) {
-            throw new BadRequestException('Account is already activated');
+            throw new BadRequestException(AUTH_ERRORS.ACCOUNT_ALREADY_ACTIVATED);
         }
 
         const hashedPassword = await bcrypt.hash(password, 12);
@@ -86,7 +86,7 @@ export class AuthService {
         const activatedUser = await this.usersService.activateUser(user._id, hashedPassword);
 
         if (!activatedUser) {
-            throw new BadRequestException('Unable to activate account');
+            throw new BadRequestException(AUTH_ERRORS.ACCOUNT_ACTIVATION_FAILED);
         }
 
         return {
@@ -102,6 +102,7 @@ export class AuthService {
         if (user) {
             const token = randomBytes(32).toString('hex');
             const tokenHash = createHash('sha256').update(token).digest('hex');
+
             const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
             await this.usersService.updateUser(user._id, {
@@ -127,7 +128,7 @@ export class AuthService {
             !user.passwordResetTokenExpiresAt ||
             user.passwordResetTokenExpiresAt.getTime() <= Date.now()
         ) {
-            throw new BadRequestException('Invalid or expired password reset link.');
+            throw new BadRequestException(AUTH_ERRORS.INVALID_PASSWORD_RESET_LINK);
         }
 
         const hashedPassword = await bcrypt.hash(password, 12);

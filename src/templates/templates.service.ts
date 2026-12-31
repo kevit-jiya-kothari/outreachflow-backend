@@ -1,9 +1,11 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { Types, UpdateQuery } from 'mongoose';
-import { TemplatesRepository, CreateTemplateData } from './repositories/templates.repository.js';
+import { TemplatesRepository } from './repositories/templates.repository.js';
+import type { CreateTemplateData } from './templates.interface.js';
 import { CreateTemplateDto } from './dto/create-template.dto.js';
 import { Template, TemplateDocument } from './schemas/template.schema.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
+import { TEMPLATE_ERRORS } from './template-error.js';
 
 @Injectable()
 export class TemplatesService {
@@ -39,7 +41,7 @@ export class TemplatesService {
         });
 
         if (!template) {
-            throw new NotFoundException('Template not found');
+            throw new NotFoundException(TEMPLATE_ERRORS.NOT_FOUND);
         }
 
         return template;
@@ -75,7 +77,7 @@ export class TemplatesService {
         );
 
         if (!updatedTemplate) {
-            throw new NotFoundException('Template not found');
+            throw new NotFoundException(TEMPLATE_ERRORS.NOT_FOUND);
         }
 
         const oldPublicId = existingTemplate.imagePublicId;
@@ -95,10 +97,12 @@ export class TemplatesService {
     async delete(id: Types.ObjectId, workspaceId: Types.ObjectId): Promise<TemplateDocument> {
         const existingTemplate = await this.findOne(id, workspaceId);
 
-        const deletedTemplate = await this.templatesRepository.delete(id, { workspaceId });
+        const deletedTemplate = await this.templatesRepository.delete(id, {
+            workspaceId,
+        });
 
         if (!deletedTemplate) {
-            throw new NotFoundException('Template not found');
+            throw new NotFoundException(TEMPLATE_ERRORS.NOT_FOUND);
         }
 
         if (existingTemplate.imagePublicId) {
